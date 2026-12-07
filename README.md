@@ -94,6 +94,7 @@ Domain-specific skills that can be loaded on-demand:
 - `to-spec/` — Turn a conversation into a published spec
 - `to-tickets/` — Break plans/specs into tracer-bullet tickets
 - `triage/` — Issue & PR triage workflow
+- `using-word-mcp/` — Build and edit Word .docx reports through the Word MCP server
 - `wayfinder/` — Plan large work as a map of decision tickets
 
 ## Development

@@ -227,6 +227,11 @@ const FILES_TO_DOWNLOAD = [
   '.agents/skills/triage/OUT-OF-SCOPE.md',
   '.agents/skills/triage/SKILL.md',
   '.agents/skills/triage/agents/openai.yaml',
+  '.agents/skills/using-word-mcp/SKILL.md',
+  '.agents/skills/using-word-mcp/examples/finalize_document.py',
+  '.agents/skills/using-word-mcp/examples/word_mcp_client.py',
+  '.agents/skills/using-word-mcp/references/official-doc-formatting.md',
+  '.agents/skills/using-word-mcp/references/tool-quirks.md',
   '.agents/skills/wayfinder/SKILL.md',
   '.agents/skills/wayfinder/agents/openai.yaml'
 ];
