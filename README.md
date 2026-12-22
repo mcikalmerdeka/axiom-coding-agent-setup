@@ -40,13 +40,12 @@ This command downloads the following files from the [axiom-coding-agent-setup](h
 - `.agents/SECURITY.md` — Security-first principles & attack vector checklist (loaded on demand)
 - `.agents/DEBUGGING.md` — Systematic debugging methodology & anti-patterns (loaded on demand)
 - `.agents/PERFORMANCE.md` — Performance awareness & optimization hierarchy (loaded on demand)
-- `.agents/templates/` — Project-type specific conventions
 - `.agents/skills/` — Domain-specific skills for specialized tasks
 
 ## Files Included
 
 ### AGENTS.md
-The main instruction file that coding agents (Claude, Cursor, OpenCode, etc.) read first when working on your project.
+The main instruction file that coding agents (Claude, Cursor, OpenCode, etc.) read first when working on your project. Includes subagent delegation guidance: recommended for sufficiently large, parallelizable work, with a 10-concurrent-subagent cap, exclusive file ownership, structured briefs, and main-session model parity for every subagent.
 
 ### opencode.json
 OpenCode V2 configuration (native `mcp.servers` format) including:
@@ -66,12 +65,7 @@ Loaded on demand: the 4-phase debugging protocol, techniques (git bisect, binary
 ### .agents/PERFORMANCE.md
 Loaded on demand: performance hierarchy, caching strategy, database & frontend tuning, profiling tools.
 
-*(Engineering principles, workflow, git discipline, and communication guidelines are merged directly into AGENTS.md.)*
-
-### .agents/templates/
-Project-type specific convention files:
-- `ai-engineering-python.md` — FastAPI + AI/ML stack patterns
-- `fullstack-ai-nextjs.md` — Next.js + Vercel AI SDK patterns
+*(Engineering principles, workflow, subagent delegation, git discipline, and communication guidelines are merged directly into AGENTS.md.)*
 
 ### .agents/skills/
 Domain-specific skills that can be loaded on-demand:

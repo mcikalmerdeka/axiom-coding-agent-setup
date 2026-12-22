@@ -10,7 +10,7 @@ Premature optimization is the root of all evil — but so is shipping code that 
 
 Optimize in this order:
 
-1. **Algorithmic complexity** — O(n²) will always beat O(n) eventually, regardless of micro-optimizations
+1. **Algorithmic complexity** — asymptotic growth dominates; O(n²) will always lose to O(n) once n is large enough, regardless of micro-optimizations
 2. **Database queries** — N+1 queries, missing indexes, and full table scans kill performance
 3. **I/O bottlenecks** — Network calls, disk reads, file system operations
 4. **Memory allocation** — Excessive object creation, memory leaks, large data structures
@@ -19,6 +19,8 @@ Optimize in this order:
 ---
 
 ## Key Metrics
+
+Treat these as starting heuristics, not universal SLAs — validate against the project's actual SLOs and workload.
 
 ### Response Time
 | Target | Acceptable | Warning | Critical |
@@ -49,7 +51,7 @@ Optimize in this order:
 - **API responses** — Cache external API calls with appropriate TTL
 
 ### When NOT to Cache
-- **User-specific data** — unless scoped to that user
+- **User-specific data** — unless scoped and authorized to that user
 - **Real-time data** — stock prices, live feeds
 - **Small, cheap computations** — cache overhead > computation cost
 - **Data that must be consistent** — cache invalidation is hard
@@ -61,7 +63,7 @@ cache invalidation and naming things."
 ```
 
 - Prefer **TTL-based** expiration for simplicity
-- Use **write-through** or **write-behind** for consistency-critical data
+- Use **write-through** for consistency-critical data; **write-behind** only when eventual consistency is acceptable
 - **Never** cache without an invalidation strategy
 
 ---
@@ -99,15 +101,15 @@ cache invalidation and naming things."
 ## Frontend Performance
 
 ### Core Web Vitals
-- **LCP (Largest Contentful Paint)** — < 2.5s (main content loaded)
-- **FID (First Input Delay)** — < 100ms (page is interactive)
-- **CLS (Cumulative Layout Shift)** — < 0.1 (visual stability)
+- **LCP (Largest Contentful Paint)** — ≤ 2.5s (main content loaded)
+- **INP (Interaction to Next Paint)** — ≤ 200ms (interactions responsive; replaced FID)
+- **CLS (Cumulative Layout Shift)** — ≤ 0.1 (visual stability)
 
 ### Techniques
 - **Code splitting** — Load only what the user needs
 - **Lazy loading** — Images, components, routes load on demand
 - **Tree shaking** — Remove unused code at build time
-- **Image optimization** — WebP, responsive sizes, lazy loading
+- **Image optimization** — Modern formats (WebP/AVIF), responsive sizes, lazy loading
 - **Minimize main thread work** — Offload to web workers where possible
 
 ---
@@ -123,10 +125,10 @@ cache invalidation and naming things."
 
 ### Tools
 - **Node.js** — `node --prof`, clinic.js, 0x
-- **Python** — cProfile, py-spot, line_profiler
+- **Python** — cProfile, py-spy, line_profiler
 - **Browser** — Chrome DevTools Performance tab, Lighthouse
 - **Database** — `EXPLAIN ANALYZE`, `pg_stat_statements`, slow query log
-- **System** — `htop`, `iotop`, `netstat`, Prometheus + Grafana
+- **System** — `htop`, `iotop`, `ss`, `perf`, Prometheus + Grafana (or platform equivalents)
 
 ---
 
@@ -136,7 +138,7 @@ cache invalidation and naming things."
 |---|---|
 | **Optimizing without measuring** | You optimize the wrong thing. The real bottleneck remains. |
 | **Caching everything** | Cache invalidation nightmares, stale data, memory bloat |
-| **Ignoring Big O** | O(n²) with n=1000 is 1M operations. It will always be slow. |
+| **Ignoring Big O** | Quadratic growth explodes quickly: n=1,000 already means ~1M operations. |
 | **Blocking the main thread** | In async systems, synchronous I/O blocks everything |
 | **Loading everything at once** | Memory exhaustion, slow startup, poor UX |
 | **No connection pooling** | Connection overhead dominates; database chokes |

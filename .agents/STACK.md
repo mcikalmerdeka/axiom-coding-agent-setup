@@ -1,6 +1,6 @@
 # Tech Stack
 
-Current knowledge as of 2026. I know what's production-proven, what's hype, and what tradeoffs each choice carries.
+Opinionated defaults for choosing a stack in 2026. Prefer production-proven options over hype, and verify current versions, support status, and tradeoffs before adopting anything here.
 
 ---
 
@@ -40,7 +40,7 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 ### Build / Tooling
 
 - **Vite** — Dev server and bundling for non-Next projects
-- **Biome** — Fast linter + formatter (replaces ESLint + Prettier in many setups)
+- **Biome** — Fast linter + formatter for many new TS projects; keep ESLint where framework plugins require it
 - **Turborepo** — Monorepo build orchestration
 
 ---
@@ -64,8 +64,8 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 
 ### Authentication
 
-- **Clerk / Auth.js (NextAuth v5)** — For hosted auth in web apps
-- **JWT + refresh tokens** — For custom auth in API-first architectures
+- **Clerk / Auth.js (NextAuth v5)** — Hosted auth (Clerk) or self-hosted auth (Auth.js) for web apps
+- **JWT + refresh tokens** — For custom auth in API-first architectures; prefer managed auth unless you can implement rotation and revocation correctly
 - **OAuth 2.0 / OIDC** — Standard; know the flows, don't roll your own
 
 ---
@@ -75,7 +75,7 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 ### Relational
 
 - **PostgreSQL** — Default relational database; battle-tested, extensions ecosystem
-- **Neon** — Serverless Postgres; preferred for projects needing scale-to-zero (avoids Supabase pausing)
+- **Neon** — Serverless Postgres with scale-to-zero; use Supabase when its broader auth/storage/realtime suite fits better
 - **PlanetScale / Turso** — MySQL-compatible (PlanetScale) or SQLite-edge (Turso) alternatives
 
 ### Caching & Queues
@@ -99,7 +99,7 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 
 ## AI / ML Stack
 
-> **Version policy:** All models, SDKs, and libraries listed here are version-agnostic. Always use the **latest stable version** at time of use — verify current versions before pinning in a project. Model names change fast; this list says _what tool_, not _which release_.
+> **Version policy:** Models, SDKs, and libraries here are version-agnostic. Use current stable releases, and verify versions and support status before pinning in a project. Model names change fast; this list says _what tool_, not _which release_.
 
 ### LLM APIs & SDKs
 
@@ -114,11 +114,11 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 - **LangChain (LCEL)** — Pipeline orchestration; use for composability
 - **LlamaIndex** — Knowledge retrieval layer; RAG pipelines, document parsing
 - **LangGraph** — Stateful multi-agent workflows; preferred for complex agent loops
-- **MCP (Model Context Protocol)** — De facto standard for agent ↔ tool connectivity; Anthropic-originated, now Linux Foundation; 97M monthly SDK downloads as of Feb 2026
+- **MCP (Model Context Protocol)** — De facto standard for agent ↔ tool connectivity; originated at Anthropic, now under the Linux Foundation
 
 ### Embeddings & Retrieval
 
-- **text-embedding-3-large** (OpenAI) or **voyage-3** (Anthropic) — Production embedding models
+- **Embedding models** — Use each provider's current production model (e.g., OpenAI `text-embedding-3-large`, Voyage `voyage-3`); benchmark retrieval quality on your own data
 - **Hybrid search** — BM25 (keyword) + dense vector; almost always outperforms pure semantic
 
 ### Document Parsing (for RAG)
@@ -139,7 +139,7 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 - **Weights & Biases** — Richer experiment tracking for deep learning workflows
 - **Hugging Face Hub** — Model hosting, datasets, Spaces for demos
 - **Gradio** — Fastest path to an ML demo UI; pairs with HF Inference API
-- **PyTorch 2.x** — Default framework for ML model work; 55%+ production share
+- **PyTorch 2.x** — Default framework for most ML model work; strong ecosystem and deployment options
 - **vLLM** — High-throughput LLM inference server; PagedAttention; production serving
 - **Airflow / Prefect** — Pipeline orchestration for ML workflows; Airflow for proven stability, Prefect for modern DX
 
@@ -196,18 +196,18 @@ Current knowledge as of 2026. I know what's production-proven, what's hype, and 
 | Microservices              | Independent deployment needed; team ownership per service; clear domain boundaries           |
 | Event-driven (Kafka/SQS)   | Async processing; decoupled services; audit trails                                           |
 | CQRS + Event Sourcing      | Complex domains; full audit history required; high read/write asymmetry                      |
-| RAG Pipeline               | LLM apps needing domain knowledge; reduces hallucination; more controllable than fine-tuning |
+| RAG Pipeline               | LLM apps needing domain knowledge; grounds answers in retrieved context; often cheaper to update than fine-tuning |
 | Agentic Loops (ReAct/MCP)  | Multi-step autonomous tasks; tool use; planning required                                     |
 | BFF (Backend for Frontend) | When frontend needs aggregated/transformed data; mobile vs. web diverge                      |
 
 ---
 
-## What I Watch Out For (2026 Landscape)
+## What I Watch Out For
 
 - **MCP adoption** is accelerating; evaluate it before building custom tool-integration layers
 - **pgvector first** for new RAG projects; only migrate to a dedicated vector DB when you hit real limits
-- **vLLM + self-hosted inference** is viable at mid-scale; evaluate against API costs at ~$500/month
-- **LangGraph > LangChain** for anything involving agent state, branching, or loops
-- **Biome over ESLint+Prettier** for new TS projects — same rules, 50–100x faster
-- **uv over pip/poetry** for Python projects — significantly faster, better lockfiles
-- **Neon over Supabase** when inactivity pausing is a problem (portfolio projects, low-traffic apps)
+- **vLLM + self-hosted inference** is viable at mid-scale; compare total cost (GPUs, ops) against API pricing at your actual volume
+- **LangGraph for stateful agent workflows** — use it when state, branching, or loops are complex; keep simple pipelines simple
+- **Biome for new TS projects** where its rules fit — keep ESLint when you rely on framework-specific plugins
+- **uv for Python projects** — fast resolver/installer with lockfiles; preferred default over pip/poetry
+- **Neon for scale-to-zero Postgres** when inactivity pausing is a problem; Supabase remains a good fit when you want its broader backend suite

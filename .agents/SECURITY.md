@@ -2,7 +2,7 @@
 
 ## Mindset: Security Is Not a Feature
 
-Security is a property of every decision, not a checkbox at the end. Treat every input as malicious until proven otherwise. Treat every dependency as compromised until audited. Treat every secret as leaked until rotated.
+Security is a property of every decision, not a checkbox at the end. Treat every input as untrusted until validated, every dependency as a supply-chain risk until audited, and rotate any potentially exposed secret immediately.
 
 ---
 
@@ -13,15 +13,15 @@ Before shipping any code, verify these:
 ### Input Validation
 - [ ] All user inputs are validated at trust boundaries (API, CLI, form, file upload)
 - [ ] Validation happens before any processing — not as an afterthought
-- [ ] Whitelist over blacklist: define what's allowed, not what's forbidden
-- [ ] Type, length, format, and range are all constrained
+- [ ] Allowlist over denylist: define what's allowed, not what's forbidden
+- [ ] Type, length, format, range, and allowed fields are constrained (schema validation at boundaries)
 - [ ] File uploads: check MIME type, extension, size, and scan for malicious content
 - [ ] Deserialization: never blindly deserialize untrusted data (pickle, YAML, XML, JSON with custom decoders)
 
 ### Secrets Management
 - [ ] No hardcoded secrets in source code (API keys, passwords, tokens)
 - [ ] Environment variables or secret managers only
-- [ ] `.env` files are in `.gitignore`
+- [ ] `.env` files are in `.gitignore`; `.env.example` contains placeholders only
 - [ ] No secrets in logs, error messages, or stack traces
 - [ ] Rotate secrets when team members leave or when compromise is suspected
 - [ ] Different secrets for dev/staging/prod — never share production keys with dev environments
@@ -53,12 +53,12 @@ Before shipping any code, verify these:
 | Attack | Prevention |
 |---|---|
 | **Injection** (SQL, NoSQL, Command, LDAP) | Parameterized queries, input sanitization, avoid `eval`/`exec` |
-| **XSS** (Cross-Site Scripting) | Escape output, Content-Security-Policy, sanitize HTML |
+| **XSS** (Cross-Site Scripting) | Escape output by default, sanitize untrusted HTML, enforce Content-Security-Policy |
 | **CSRF** (Cross-Site Request Forgery) | CSRF tokens, SameSite cookies, verify Origin header |
-| **Path Traversal** | Canonicalize paths, whitelist allowed directories, no user-controlled paths |
-| **SSRF** (Server-Side Request Forgery) | Whitelist outbound URLs, no user-controlled destinations |
+| **Path Traversal** | Canonicalize paths, allowlist directories, no user-controlled paths |
+| **SSRF** (Server-Side Request Forgery) | Allowlist outbound destinations; block metadata endpoints and private IP ranges |
 | **Deserialization** | Avoid deserializing untrusted data; use safe formats (JSON with schema validation) |
-| **IDOR** (Insecure Direct Object Reference) | Verify ownership on every resource access; use UUIDs not sequential IDs |
+| **IDOR** (Insecure Direct Object Reference) | Verify ownership/authorization on the server for every resource access; use unguessable IDs only as defense in depth, never as a substitute |
 | **Race Conditions** | Atomic operations, proper locking, idempotent endpoints |
 
 ---
@@ -76,11 +76,12 @@ cursor.execute("SELECT * FROM users WHERE id = %s", (user_id,))
 
 ### Fail Securely
 ```python
-# BAD: Default allow
-if user.is_admin:
-    allow_access()
-else:
-    deny_access()
+# BAD: Fail open when authorization raises
+try:
+    require_admin(user)
+except Exception:
+    pass
+allow_access()
 
 # GOOD: Default deny
 if not user.is_authenticated or not user.is_admin:
@@ -89,7 +90,8 @@ allow_access()
 ```
 
 ### Secure Defaults
-- Framework security features enabled by default (CSRF protection, XSS filters)
+- Framework security features enabled by default (CSRF protection, output escaping)
+- Security headers enabled (CSP, HSTS, frame-ancestors/X-Frame-Options)
 - No debug mode in production
 - No open CORS (`*`) in production
 - No stack traces exposed to end users
@@ -105,5 +107,6 @@ Stop and ask the human when:
 - Processing sensitive user data (PII, health, financial)
 - Deploying to production environments
 - Anything involving encryption key management
+- You're unsure whether a change crosses an auth, secrets, or encryption boundary
 
 **Security is not "I'll fix it later." Security is now.**

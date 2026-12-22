@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, '..');
 const CLI_PATH = path.join(ROOT, 'bin', 'cli.js');
 const README_PATH = path.join(ROOT, 'README.md');
 const LOCK_PATH = path.join(ROOT, 'skills-lock.json');
-const VENDORED_DIRS = ['.agents/skills', '.agents/templates'];
+const VENDORED_DIRS = ['.agents/skills'];
 
 const errors = [];
 const warnings = [];

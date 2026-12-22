@@ -45,9 +45,6 @@ const FILES_TO_DOWNLOAD = [
   '.agents/SECURITY.md',
   '.agents/DEBUGGING.md',
   '.agents/PERFORMANCE.md',
-  // Templates (project-type conventions)
-  '.agents/templates/ai-engineering-python.md',
-  '.agents/templates/fullstack-ai-nextjs.md',
   // Skills (generated recursively from .agents/skills)
   '.agents/skills/building-metabase-dashboards/SKILL.md',
   '.agents/skills/building-metabase-dashboards/assets/dashboard_filters.example.json',
@@ -443,7 +440,6 @@ async function main() {
     log('  - .agents/SECURITY.md                → Security principles & checklist (on demand)', 'cyan');
     log('  - .agents/DEBUGGING.md               → Systematic debugging methodology (on demand)', 'cyan');
     log('  - .agents/PERFORMANCE.md             → Performance awareness & optimization (on demand)', 'cyan');
-    log('  - .agents/templates/                 → Project-type conventions', 'cyan');
     log('  - .agents/skills/                    → Domain-specific skills\n', 'cyan');
   }
 

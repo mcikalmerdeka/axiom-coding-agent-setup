@@ -15,6 +15,7 @@ Debugging is not about being smart — it's about being systematic. The fastest 
 2. **What are the exact steps?** Document them precisely.
 3. **What is the smallest input that triggers it?** Minimize the reproduction case.
 4. **When did it last work?** Use `git bisect` to find the offending commit.
+5. **Lock it in** — turn the reproduction into a failing test or minimal script when feasible.
 
 ### Phase 2: Observation
 1. **Read the error message carefully** — not just the first line, the full stack trace
@@ -58,6 +59,8 @@ git bisect bad HEAD
 git bisect good <last-known-good-commit>
 # Git will checkout commits; test and mark good/bad until it finds the culprit
 ```
+
+Automate it with `git bisect run <test-command>` when you have a reliable pass/fail test.
 
 ### Backwards from the Error
 Start at the crash/error and trace backwards:
@@ -115,10 +118,12 @@ Change one thing at a time:
 ## When to Ask for Help
 
 Stop and escalate when:
-- You've spent 30+ minutes without progress
-- The bug involves a third-party library you don't control
+- You've hit the 3-failed-attempt limit in `AGENTS.md`, or spent 30+ minutes without a concrete lead
+- The bug involves a third-party library or service you don't control
 - It requires access to production data or systems you don't have
-- You're tempted to add a hack/workaround instead of a real fix
-- The fix would change security-critical code
+- You're tempted to add a hack/workaround instead of fixing the root cause
+- The fix would change security-critical code (auth, secrets, encryption)
+
+Report what you tried, what failed, and what you need. Don't keep burning time on a dead-end hypothesis.
 
 **Debugging is a skill. The more methodical you are, the faster you solve problems.**
